@@ -74,4 +74,26 @@ theorem best_le (l : List ℕ)
       (try simp only [Nat.add_sub_cancel_left]) <;>
       omega
 
+-- 10.7 You really can pay n with best n coins
+theorem best_pays (n : ℕ) : ∃ l : List ℕ,
+    (∀ c ∈ l, c = 1 ∨ c = 3 ∨ c = 4) ∧
+      l.sum = n ∧ l.length = best n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact ⟨[], by simp [best]⟩
+    have h : ∃ c, (c = 1 ∨ c = 3 ∨ c = 4) ∧ c ≤ n ∧
+        best n = best (n - c) + 1 := by
+      simp only [or_and_right, exists_or,
+        exists_eq_left]
+      rw [best]
+      split_ifs <;> simp <;> omega
+    obtain ⟨c, hc, hcn, hb⟩ := h
+    obtain ⟨l, hl, hs, hk⟩ := ih (n - c) (by omega)
+    refine ⟨c :: l, by simpa [hc] using hl, ?_, ?_⟩
+    · rw [List.sum_cons]
+      omega
+    · rw [List.length_cons]
+      omega
+
 end Ch10
