@@ -64,7 +64,7 @@ theorem pick_best (xs : List (ℕ × ℕ))
           have hy : x.2 ≤ y.2 :=
             hx y (hc.subset (by simp))
           exact ih hs x.2 c
-            (List.sublist_of_cons_sublist hc)
+            ((c.sublist_cons_self y).trans hc)
             (Fits.mono hy hf.2)
         · -- c's head is x itself
           simp only [List.cons.injEq] at hr

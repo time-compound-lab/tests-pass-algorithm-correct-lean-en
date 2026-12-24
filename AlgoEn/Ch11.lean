@@ -30,67 +30,19 @@ theorem greedy_yen (n : ℕ) :
     List.length_replicate, List.length_nil, yenG]
   omega
 
--- 11.5 Exchange argument: swap while you can
--- a, b, c, d, e, f: counts of 1, 5, 10, 50, 100, 500
-theorem yen_best : ∀ k a b c d e f : ℕ,
-    a + b + c + d + e + f = k →
+-- 11.6 The exchange argument: one swap
+theorem yen_swap {m n j k : ℕ} (h : yenG m ≤ j)
+    (hv : m = n) (hk : j ≤ k) : yenG n ≤ k := by
+  subst hv
+  omega
+
+-- 11.6 A payment with no swap left is greedy's
+theorem yen_stuck (a b c d e f : ℕ) (ha : a ≤ 4)
+    (hb : b ≤ 1) (hc : c ≤ 4) (hd : d ≤ 1)
+    (he : e ≤ 4) :
     yenG (a + 5 * b + 10 * c + 50 * d
-      + 100 * e + 500 * f) ≤ k := by
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-  intro a b c d e f hk
-  by_cases ha : 5 ≤ a
-  · -- five 1-yen coins into one 5-yen coin
-    have h := ih (k - 4) (by omega)
-      (a - 5) (b + 1) c d e f (by omega)
-    have hv : a - 5 + 5 * (b + 1) + 10 * c + 50 * d
-        + 100 * e + 500 * f
-        = a + 5 * b + 10 * c + 50 * d
-          + 100 * e + 500 * f := by omega
-    rw [hv] at h
-    omega
-  by_cases hb : 2 ≤ b
-  · -- two 5-yen coins into one 10-yen coin
-    have h := ih (k - 1) (by omega)
-      a (b - 2) (c + 1) d e f (by omega)
-    have hv : a + 5 * (b - 2) + 10 * (c + 1) + 50 * d
-        + 100 * e + 500 * f
-        = a + 5 * b + 10 * c + 50 * d
-          + 100 * e + 500 * f := by omega
-    rw [hv] at h
-    omega
-  by_cases hc : 5 ≤ c
-  · -- five 10-yen coins into one 50-yen coin
-    have h := ih (k - 4) (by omega)
-      a b (c - 5) (d + 1) e f (by omega)
-    have hv : a + 5 * b + 10 * (c - 5) + 50 * (d + 1)
-        + 100 * e + 500 * f
-        = a + 5 * b + 10 * c + 50 * d
-          + 100 * e + 500 * f := by omega
-    rw [hv] at h
-    omega
-  by_cases hd : 2 ≤ d
-  · -- two 50-yen coins into one 100-yen coin
-    have h := ih (k - 1) (by omega)
-      a b c (d - 2) (e + 1) f (by omega)
-    have hv : a + 5 * b + 10 * c + 50 * (d - 2)
-        + 100 * (e + 1) + 500 * f
-        = a + 5 * b + 10 * c + 50 * d
-          + 100 * e + 500 * f := by omega
-    rw [hv] at h
-    omega
-  by_cases he : 5 ≤ e
-  · -- five 100-yen coins into one 500-yen coin
-    have h := ih (k - 4) (by omega)
-      a b c d (e - 5) (f + 1) (by omega)
-    have hv : a + 5 * b + 10 * c + 50 * d
-        + 100 * (e - 5) + 500 * (f + 1)
-        = a + 5 * b + 10 * c + 50 * d
-          + 100 * e + 500 * f := by omega
-    rw [hv] at h
-    omega
-  -- a payment with no swap left is greedy's
+      + 100 * e + 500 * f)
+      = a + b + c + d + e + f := by
   unfold yenG
   set n := a + 5 * b + 10 * c + 50 * d
     + 100 * e + 500 * f
@@ -102,7 +54,47 @@ theorem yen_best : ∀ k a b c d e f : ℕ,
   have h6 : n / 500 = f := by omega
   omega
 
--- 11.6 The same claim is false for coins 4, 3, 1
+-- 11.6 Swap while you can
+-- a, b, c, d, e, f: counts of 1, 5, 10, 50, 100, 500
+theorem yen_best : ∀ k a b c d e f : ℕ,
+    a + b + c + d + e + f = k →
+    yenG (a + 5 * b + 10 * c + 50 * d
+      + 100 * e + 500 * f) ≤ k := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+  intro a b c d e f hk
+  by_cases ha : 5 ≤ a
+  · -- five 1-yen coins into one 5-yen coin
+    exact yen_swap (ih (k - 4) (by omega)
+      (a - 5) (b + 1) c d e f (by omega))
+      (by omega) (by omega)
+  by_cases hb : 2 ≤ b
+  · -- two 5-yen coins into one 10-yen coin
+    exact yen_swap (ih (k - 1) (by omega)
+      a (b - 2) (c + 1) d e f (by omega))
+      (by omega) (by omega)
+  by_cases hc : 5 ≤ c
+  · -- five 10-yen coins into one 50-yen coin
+    exact yen_swap (ih (k - 4) (by omega)
+      a b (c - 5) (d + 1) e f (by omega))
+      (by omega) (by omega)
+  by_cases hd : 2 ≤ d
+  · -- two 50-yen coins into one 100-yen coin
+    exact yen_swap (ih (k - 1) (by omega)
+      a b c (d - 2) (e + 1) f (by omega))
+      (by omega) (by omega)
+  by_cases he : 5 ≤ e
+  · -- five 100-yen coins into one 500-yen coin
+    exact yen_swap (ih (k - 4) (by omega)
+      a b c d (e - 5) (f + 1) (by omega))
+      (by omega) (by omega)
+  -- no swap left
+  rw [yen_stuck a b c d e f (by omega) (by omega)
+    (by omega) (by omega) (by omega)]
+  omega
+
+-- 11.7 The same claim is false for coins 4, 3, 1
 example : ¬ ∀ a b c : ℕ,
     (greedy [4, 3, 1] (a + 3 * b + 4 * c)).length
       ≤ a + b + c := by

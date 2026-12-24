@@ -100,7 +100,8 @@ theorem lower_bound {n : ℕ} (t : DTree n)
           Finset (Equiv.Perm (Fin n))).card := by
         simp [Fintype.card_perm]
     _ ≤ t.leaves.toFinset.card := by
-        apply Finset.card_le_card_of_injOn
+        apply
+          Finset.card_le_card_of_injOn
           (fun σ => t.run (inp σ))
         · intro σ _
           simp [run_mem]
