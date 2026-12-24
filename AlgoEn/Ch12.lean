@@ -60,17 +60,17 @@ theorem pick_best (xs : List (ℕ × ℕ))
           add_le_add_iff_right]
         rcases List.sublist_cons_iff.mp hc with
           hc | ⟨r, hr, hc⟩
-        · -- c's head y comes after x: swap in x
+        · -- y is after x: swap
           have hy : x.2 ≤ y.2 :=
             hx y (hc.subset (by simp))
           exact ih hs x.2 c
             ((c.sublist_cons_self y).trans hc)
             (Fits.mono hy hf.2)
-        · -- c's head is x itself
+        · -- y is x itself
           simp only [List.cons.injEq] at hr
           obtain ⟨rfl, rfl⟩ := hr
           exact ih hs y.2 c hc hf.2
-      · -- greedy skips x (it starts too early)
+      · -- greedy skips x
         rcases List.sublist_cons_iff.mp hc with
           hc | ⟨r, hr, hc⟩
         · exact ih hs t (y :: c) hc hf

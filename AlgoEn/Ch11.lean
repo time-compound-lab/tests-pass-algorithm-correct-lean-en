@@ -65,27 +65,27 @@ theorem yen_best : ∀ k a b c d e f : ℕ,
   | _ k ih =>
   intro a b c d e f hk
   by_cases ha : 5 ≤ a
-  · -- five 1-yen coins into one 5-yen coin
+  · -- five 1s into one 5
     exact yen_swap (ih (k - 4) (by omega)
       (a - 5) (b + 1) c d e f (by omega))
       (by omega) (by omega)
   by_cases hb : 2 ≤ b
-  · -- two 5-yen coins into one 10-yen coin
+  · -- two 5s into one 10
     exact yen_swap (ih (k - 1) (by omega)
       a (b - 2) (c + 1) d e f (by omega))
       (by omega) (by omega)
   by_cases hc : 5 ≤ c
-  · -- five 10-yen coins into one 50-yen coin
+  · -- five 10s into one 50
     exact yen_swap (ih (k - 4) (by omega)
       a b (c - 5) (d + 1) e f (by omega))
       (by omega) (by omega)
   by_cases hd : 2 ≤ d
-  · -- two 50-yen coins into one 100-yen coin
+  · -- two 50s into one 100
     exact yen_swap (ih (k - 1) (by omega)
       a b c (d - 2) (e + 1) f (by omega))
       (by omega) (by omega)
   by_cases he : 5 ≤ e
-  · -- five 100-yen coins into one 500-yen coin
+  · -- five 100s into one 500
     exact yen_swap (ih (k - 4) (by omega)
       a b c d (e - 5) (f + 1) (by omega))
       (by omega) (by omega)
